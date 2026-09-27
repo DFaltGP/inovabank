@@ -1,3 +1,5 @@
+using Amazon.SimpleNotificationService;
+using Amazon.SQS;
 using InovaBank.Domain.Interfaces;
 using InovaBank.Infrastructure.Persistence;
 using InovaBank.Infrastructure.Persistence.MongoDb;
@@ -37,9 +39,19 @@ public static class DependencyInjection
                 cfg.UseEntityFrameworkOutbox<InovaBankDbContext>(context);
             });
 
-            x.UsingRabbitMq((context, cfg) =>
+            x.UsingAmazonSqs((context, cfg) =>
             {
-                cfg.Host(configuration.GetConnectionString("RabbitMq"));
+                cfg.Host("us-east-1", h =>
+                {
+                    h.AccessKey("test");
+                    h.SecretKey("test");
+
+                    var serviceUrl = configuration.GetConnectionString("LocalStack");
+
+                    h.Config(new AmazonSQSConfig { ServiceURL = serviceUrl });
+                    h.Config(new AmazonSimpleNotificationServiceConfig { ServiceURL = serviceUrl });
+                });
+
                 cfg.ConfigureEndpoints(context);
             });
         });

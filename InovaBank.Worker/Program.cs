@@ -1,3 +1,5 @@
+using Amazon.SimpleNotificationService;
+using Amazon.SQS;
 using InovaBank.Infrastructure.Persistence.MongoDb;
 using InovaBank.Worker.Consumers.Transactions;
 using InovaBank.Worker.Consumers.Accounts;
@@ -16,9 +18,19 @@ builder.Services.AddMassTransit(x =>
     x.AddConsumer<TransactionCreatedConsumer>();
     x.AddConsumer<TransferCreatedConsumer>();
 
-    x.UsingRabbitMq((context, cfg) =>
+    x.UsingAmazonSqs((context, cfg) =>
     {
-        cfg.Host(builder.Configuration.GetConnectionString("RabbitMq"));
+        cfg.Host("us-east-1", h =>
+        {
+            h.AccessKey("test");
+            h.SecretKey("test");
+
+            var serviceUrl = builder.Configuration.GetConnectionString("LocalStack");
+
+            h.Config(new AmazonSQSConfig { ServiceURL = serviceUrl });
+            h.Config(new AmazonSimpleNotificationServiceConfig { ServiceURL = serviceUrl });
+        });
+
         cfg.ConfigureEndpoints(context);
     });
 });
