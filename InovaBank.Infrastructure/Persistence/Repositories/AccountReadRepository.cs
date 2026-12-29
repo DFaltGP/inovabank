@@ -85,12 +85,17 @@ public sealed class AccountReadRepository(MongoContext _context) : IAccountReadR
             .Limit(take)
             .ToListAsync(ct);
 
-        var items = docs.Select(d => new StatementReadModel(
-            d["TransactionId"].AsGuid,
-            d["Amount"].ToDecimal(),
-            GetStringOrEmpty(d, "Type"),
-            GetStringOrEmpty(d, "Description"),
-            d["CreatedAt"].ToUniversalTime()));
+        var items = docs.Select(d =>
+        {
+            var category = GetStringOrEmpty(d, "Category");
+            return new StatementReadModel(
+                d["TransactionId"].AsGuid,
+                d["Amount"].ToDecimal(),
+                GetStringOrEmpty(d, "Type"),
+                GetStringOrEmpty(d, "Description"),
+                d["CreatedAt"].ToUniversalTime(),
+                string.IsNullOrEmpty(category) ? "Outros" : category);
+        });
 
         return new PagedResult<StatementReadModel>(items, (skip / take) + 1, take, totalCount);
     }

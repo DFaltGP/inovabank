@@ -5,4 +5,5 @@ public sealed record StatementReadModel(
     decimal Valor,
     string Tipo,
     string Descricao,
-    DateTime Data);
+    DateTime Data,
+    string Category = "Outros");
