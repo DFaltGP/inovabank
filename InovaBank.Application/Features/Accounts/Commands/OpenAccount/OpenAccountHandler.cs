@@ -25,8 +25,9 @@ public sealed class OpenAccountHandler(
         if (receitaResult.IsFailure)
             return Result<Guid>.Failure(receitaResult.Error!, receitaResult.StatusCode);
 
-        var fileName = $"{Guid.NewGuid()}.jpg";
-        var imagePath = await _fileStorageService.UploadAsync(request.ImagemDocumento, fileName, ct);
+        var imagePath = request.ImagemDocumento.TrimStart('/');
+        if (!await _fileStorageService.ExistsAsync(imagePath, ct))
+            return Result<Guid>.Failure("Documento não encontrado no armazenamento. Envie o arquivo via URL pré-assinada antes de abrir a conta.", 422);
 
         var account = new Account(
             cnpj,
@@ -51,7 +52,15 @@ public sealed class OpenAccountHandler(
         }
         catch
         {
-            await _fileStorageService.DeleteAsync(imagePath, ct);
+            try
+            {
+                await _fileStorageService.DeleteAsync(imagePath, ct);
+            }
+            catch
+            {
+                // Preserva a exceção original de persistência.
+            }
+
             throw;
         }
 

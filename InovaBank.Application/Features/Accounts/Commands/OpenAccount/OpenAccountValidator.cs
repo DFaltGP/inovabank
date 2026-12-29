@@ -16,15 +16,18 @@ public sealed class OpenAccountValidator : AbstractValidator<OpenAccountCommand>
             .Length(4).WithMessage("A agência deve ter 4 dígitos.");
 
         RuleFor(x => x.ImagemDocumento)
-            .NotEmpty().WithMessage("A imagem do documento em Base64 é obrigatória.")
-            .Must(BeAValidBase64).WithMessage("A imagem deve estar em um formato Base64 válido.");
+            .NotEmpty().WithMessage("A chave do documento no S3 é obrigatória.")
+            .MaximumLength(250).WithMessage("A chave do documento deve ter no máximo 250 caracteres.")
+            .Must(BeAValidDocumentKey).WithMessage("A chave do documento deve estar no formato 'documents/<arquivo>'.");
     }
 
-    private bool BeAValidBase64(string base64)
+    private static bool BeAValidDocumentKey(string key)
     {
-        if (string.IsNullOrWhiteSpace(base64)) return false;
+        if (string.IsNullOrWhiteSpace(key))
+            return false;
 
-        Span<byte> buffer = new(new byte[base64.Length]);
-        return Convert.TryFromBase64String(base64, buffer, out _);
+        var normalized = key.TrimStart('/');
+        return normalized.StartsWith("documents/", StringComparison.Ordinal)
+            && !normalized.Contains("..", StringComparison.Ordinal);
     }
 }
