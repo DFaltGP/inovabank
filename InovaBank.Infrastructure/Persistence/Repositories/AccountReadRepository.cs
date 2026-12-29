@@ -88,8 +88,8 @@ public sealed class AccountReadRepository(MongoContext _context) : IAccountReadR
         var items = docs.Select(d => new StatementReadModel(
             d["TransactionId"].AsGuid,
             d["Amount"].ToDecimal(),
-            d["Type"].AsString,
-            d["Description"].AsString,
+            GetStringOrEmpty(d, "Type"),
+            GetStringOrEmpty(d, "Description"),
             d["CreatedAt"].ToUniversalTime()));
 
         return new PagedResult<StatementReadModel>(items, (skip / take) + 1, take, totalCount);
@@ -98,11 +98,16 @@ public sealed class AccountReadRepository(MongoContext _context) : IAccountReadR
     private static AccountResponse MapToResponse(BsonDocument doc) =>
         new(
             doc["AccountId"].AsGuid,
-            doc["Cnpj"].AsString,
-            doc["RazaoSocial"].AsString,
-            doc["Agencia"].AsString,
+            GetStringOrEmpty(doc, "Cnpj"),
+            GetStringOrEmpty(doc, "RazaoSocial"),
+            GetStringOrEmpty(doc, "Agencia"),
             doc["Balance"].ToDecimal(),
-            doc["Status"].AsString,
-            doc["ImagemDocumentoPath"].AsString
+            GetStringOrEmpty(doc, "Status"),
+            GetStringOrEmpty(doc, "ImagemDocumentoPath")
         );
+
+    private static string GetStringOrEmpty(BsonDocument doc, string field) =>
+        doc.TryGetValue(field, out var value) && !value.IsBsonNull
+            ? value.AsString
+            : string.Empty;
 }

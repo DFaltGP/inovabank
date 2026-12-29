@@ -24,6 +24,9 @@ public sealed class TransferValidator : AbstractValidator<TransferCommand>
 
         RuleFor(x => x.IdempotencyKey)
             .NotEmpty().WithMessage("A chave de idempotência é obrigatória para esta operação.");
+
+        RuleFor(x => x.Descricao)
+            .MaximumLength(83).WithMessage("A descrição deve ter no máximo 83 caracteres.");
     }
 
     private bool BeAValidGuid(string id) => Guid.TryParse(id, out _);
