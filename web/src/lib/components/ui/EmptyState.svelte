@@ -28,13 +28,11 @@
 {#if compact}
 	<div class="mx-auto flex w-full max-w-sm flex-col items-center justify-center px-4 py-10 text-center {className}">
 		{#if imageSrc}
-			<div
-				class="mb-4 flex aspect-[16/10] w-full max-w-[240px] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[#f7f7f8] dark:bg-[#171717]"
-			>
+			<div class="mb-4 flex aspect-[16/10] w-full max-w-[240px] items-center justify-center">
 				<img
 					src={imageSrc}
 					alt={imageAlt}
-					class="h-full w-full object-contain {compact ? 'p-3' : 'p-6 sm:p-10'} mix-blend-multiply dark:mix-blend-normal dark:brightness-95"
+					class="h-full w-full object-contain mix-blend-multiply brightness-[1.04] contrast-[1.04] dark:mix-blend-screen dark:invert dark:hue-rotate-180 dark:brightness-[0.96] dark:contrast-[1.08]"
 					loading="lazy"
 				/>
 			</div>
@@ -62,22 +60,20 @@
 		class="mx-auto flex min-h-[calc(100vh-11rem)] w-full max-w-2xl flex-col items-center justify-center py-6 {className}"
 	>
 		{#if imageSrc}
-			<div
-				class="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-3xl border border-[var(--border)] bg-[#f7f7f8] dark:bg-[#171717]"
-			>
+			<div class="flex aspect-[16/10] w-full items-center justify-center">
 				<img
 					src={imageSrc}
 					alt={imageAlt}
-					class="h-full w-full object-contain p-6 sm:p-10 mix-blend-multiply dark:mix-blend-normal dark:brightness-95"
+					class="h-full w-full object-contain mix-blend-multiply brightness-[1.04] contrast-[1.04] dark:mix-blend-screen dark:invert dark:hue-rotate-180 dark:brightness-[0.96] dark:contrast-[1.08]"
 					loading="lazy"
 				/>
 			</div>
 		{:else if icon}
 			<div
-				class="flex aspect-[16/10] w-full items-center justify-center rounded-3xl border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]"
+				class="flex aspect-[16/10] w-full items-center justify-center text-[var(--text-muted)]"
 				aria-hidden="true"
 			>
-				<Icon {icon} class="h-14 w-14" />
+				<Icon {icon} class="h-16 w-16" />
 			</div>
 		{/if}
 
