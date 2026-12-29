@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="MassTransit" Version="8.2.5" />
-    <PackageReference Include="MassTransit.RabbitMQ" Version="8.2.5" />
+    <PackageReference Include="MassTransit.AmazonSQS" Version="8.2.5" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.4" />
     <PackageReference Include="MongoDB.Driver" Version="3.7.1" />
   </ItemGroup>
