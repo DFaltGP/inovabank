@@ -1,15 +1,5 @@
 <script lang="ts">
-	import {
-		AlertTriangle,
-		Building2,
-		Check,
-		CheckCircle2,
-		Copy,
-		LogOut,
-		PlusCircle,
-		RefreshCw,
-		ShieldAlert
-	} from 'lucide-svelte';
+	import Icon from '@iconify/svelte';
 	import { apiClient, ApiError } from '$lib/api/client';
 	import { Badge, Button, Card } from '$lib/components/ui';
 	import { accountStore } from '$lib/state/account.svelte';
@@ -18,16 +8,12 @@
 	let loading = $state(false);
 	let loadError = $state<string | null>(null);
 	let lastLoadedId = $state<string | null>(null);
-
 	let copiedId = $state(false);
-	let copyTimeout: ReturnType<typeof setTimeout> | null = null;
 
-	// Status change state
 	let pendingStatus = $state<Exclude<AccountStatus, 'Encerrada'> | null>(null);
 	let changingStatus = $state(false);
 	let statusFeedback = $state<{ type: 'success' | 'error'; message: string } | null>(null);
 
-	// Close account state
 	let confirmingClose = $state(false);
 	let closingAccount = $state(false);
 	let closeFeedback = $state<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -52,14 +38,10 @@
 				apiClient.getBalance(id).catch(() => null)
 			]);
 			accountStore.setAccount(acct);
-			if (bal) {
-				accountStore.setBalance(bal);
-			}
+			if (bal) accountStore.setBalance(bal);
 		} catch (err) {
 			loadError =
-				err instanceof ApiError || err instanceof Error
-					? err.message
-					: 'Não foi possível carregar os dados da conta.';
+				err instanceof ApiError ? err.message : 'Não foi possível carregar os dados da conta.';
 		} finally {
 			loading = false;
 		}
@@ -67,25 +49,12 @@
 
 	const account = $derived(accountStore.account);
 	const accountStatus = $derived(account ? normalizeAccountStatus(account.status) : null);
-	const statusVariant = $derived(
-		accountStatus === 'Ativa'
-			? 'success'
-			: accountStatus === 'Bloqueada'
-				? 'warning'
-				: 'danger'
-	);
-
-	const currentBalance = $derived(
-		accountStore.balance?.saldo ?? account?.balance ?? null
-	);
+	const currentBalance = $derived(accountStore.balance?.saldo ?? account?.balance ?? null);
 	const hasPositiveBalance = $derived(currentBalance !== null && currentBalance > 0);
 	const isClosed = $derived(accountStatus === 'Encerrada');
 
 	function formatBRL(value: number): string {
-		return new Intl.NumberFormat('pt-BR', {
-			style: 'currency',
-			currency: 'BRL'
-		}).format(value);
+		return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 	}
 
 	function formatCnpj(raw: string): string {
@@ -100,19 +69,10 @@
 		try {
 			await navigator.clipboard.writeText(id);
 			copiedId = true;
-			if (copyTimeout) clearTimeout(copyTimeout);
-			copyTimeout = setTimeout(() => {
-				copiedId = false;
-			}, 2000);
+			setTimeout(() => (copiedId = false), 2000);
 		} catch {
 			copiedId = false;
 		}
-	}
-
-	function requestStatusChange(target: Exclude<AccountStatus, 'Encerrada'>): void {
-		statusFeedback = null;
-		if (accountStatus === target || isClosed) return;
-		pendingStatus = target;
 	}
 
 	async function confirmStatusChange(): Promise<void> {
@@ -127,17 +87,11 @@
 			const updated = await apiClient.getAccountById(id);
 			accountStore.setAccount(updated);
 			pendingStatus = null;
-			statusFeedback = {
-				type: 'success',
-				message: `Status da conta atualizado para ${target}.`
-			};
+			statusFeedback = { type: 'success', message: `Situação alterada para ${target}.` };
 		} catch (err) {
 			statusFeedback = {
 				type: 'error',
-				message:
-					err instanceof ApiError || err instanceof Error
-						? err.message
-						: 'Não foi possível alterar o status da conta.'
+				message: err instanceof ApiError ? err.message : 'Não foi possível alterar a situação.'
 			};
 		} finally {
 			changingStatus = false;
@@ -153,280 +107,156 @@
 		try {
 			await apiClient.closeAccount(id);
 			confirmingClose = false;
-			try {
-				const updated = await apiClient.getAccountById(id);
-				accountStore.setAccount(updated);
-			} catch {
-				if (account) {
-					accountStore.setAccount({ ...account, status: 'Encerrada' });
-				}
-			}
-			closeFeedback = {
-				type: 'success',
-				message: 'Conta encerrada com sucesso.'
-			};
+			if (account) accountStore.setAccount({ ...account, status: 'Encerrada' });
+			closeFeedback = { type: 'success', message: 'Conta encerrada.' };
 		} catch (err) {
 			closeFeedback = {
 				type: 'error',
-				message:
-					err instanceof ApiError || err instanceof Error
-						? err.message
-						: 'Não foi possível encerrar a conta.'
+				message: err instanceof ApiError ? err.message : 'Não foi possível encerrar a conta.'
 			};
 		} finally {
 			closingAccount = false;
 		}
 	}
-
-	function handleDisconnect(): void {
-		pendingStatus = null;
-		confirmingClose = false;
-		statusFeedback = null;
-		closeFeedback = null;
-		accountStore.clearAccount();
-	}
 </script>
 
 <svelte:head>
-	<title>Configurações da Conta · InovaBank PJ</title>
+	<title>Configurações — InovaBank</title>
 </svelte:head>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
-	<header class="flex flex-wrap items-start justify-between gap-3">
-		<div class="flex flex-col gap-1">
-			<h1 class="text-2xl font-semibold tracking-tight text-[var(--text)]">
-				Configurações da Conta
-			</h1>
-			<p class="text-sm text-[var(--text-muted)]">
-				Consulte os dados cadastrais da empresa, altere o status operacional ou encerre a conta.
-			</p>
-		</div>
-
-		{#if accountStore.accountId}
-			<Button
-				variant="secondary"
-				size="sm"
-				loading={loading}
-				onclick={() => accountStore.accountId && refreshAccount(accountStore.accountId)}
-			>
-				{#if !loading}
-					<RefreshCw class="h-3.5 w-3.5" />
-				{/if}
-				Atualizar dados
-			</Button>
-		{/if}
-	</header>
+<div class="mx-auto flex w-full max-w-2xl flex-col gap-6">
+	<h1 class="text-2xl font-semibold tracking-tight text-[var(--text)]">Configurações</h1>
 
 	{#if !accountStore.accountId}
-		<Card class="flex flex-col items-center gap-4 py-10 text-center">
-			<span
-				class="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[var(--brand-text)]"
-			>
-				<Building2 class="h-6 w-6" />
-			</span>
-			<div class="flex max-w-md flex-col gap-1">
-				<h2 class="text-base font-semibold text-[var(--text)]">Nenhuma conta conectada</h2>
-				<p class="text-sm text-[var(--text-muted)]">
-					Conecte uma conta existente ou abra uma nova conta PJ para visualizar e gerenciar as configurações.
-				</p>
-			</div>
-			<div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-				<a
-					href="/onboarding"
-					class="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-contrast)] transition-colors hover:bg-[var(--brand-hover)]"
-				>
-					<PlusCircle class="h-4 w-4" />
-					Abrir conta PJ
-				</a>
+		<Card class="py-12 text-center">
+			<h2 class="text-base font-semibold text-[var(--text)]">Nenhuma conta conectada</h2>
+			<p class="mt-1.5 text-sm text-[var(--text-muted)]">
+				Conecte ou abra sua conta para ver os dados cadastrais.
+			</p>
+			<div class="mt-6 flex justify-center gap-3">
 				<a
 					href="/"
-					class="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)]"
+					class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
 				>
-					Conectar conta
+					Entrar
+				</a>
+				<a
+					href="/onboarding"
+					class="inline-flex h-10 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-contrast)] hover:bg-[var(--brand-hover)]"
+				>
+					Abrir conta
 				</a>
 			</div>
 		</Card>
 	{:else}
 		{#if loadError}
-			<div
+			<p
 				role="alert"
-				class="flex items-start justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]"
+				class="rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]"
 			>
-				<div class="flex items-start gap-2.5">
-					<AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
-					<p>{loadError}</p>
-				</div>
-				<Button
-					variant="ghost"
-					size="sm"
-					onclick={() => accountStore.accountId && refreshAccount(accountStore.accountId)}
-				>
-					Tentar novamente
-				</Button>
-			</div>
+				{loadError}
+			</p>
 		{/if}
 
-		<!-- Dados da empresa -->
+		<!-- Dados cadastrais -->
 		<Card class="flex flex-col gap-5">
-			<div class="flex flex-wrap items-center justify-between gap-3">
-				<div class="flex items-center gap-2.5">
-					<Building2 class="h-5 w-5 text-[var(--brand-text)]" />
-					<h2 class="text-base font-semibold text-[var(--text)]">Dados da empresa</h2>
-				</div>
+			<div class="flex items-center justify-between gap-3">
+				<h2 class="text-sm font-semibold text-[var(--text)]">Dados da empresa</h2>
 				{#if accountStatus}
-					<Badge variant={statusVariant}>{accountStatus}</Badge>
+					<Badge
+						variant={accountStatus === 'Ativa'
+							? 'success'
+							: accountStatus === 'Bloqueada'
+								? 'warning'
+								: 'danger'}
+					>
+						{accountStatus}
+					</Badge>
 				{/if}
 			</div>
 
 			{#if loading && !account}
-				<p class="py-4 text-sm text-[var(--text-muted)]">Carregando dados da conta...</p>
+				<p class="text-sm text-[var(--text-muted)]">Carregando...</p>
 			{:else if account}
-				<dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<div class="flex flex-col gap-0.5">
-						<dt class="text-xs font-medium text-[var(--text-muted)]">Razão Social</dt>
-						<dd class="text-sm font-medium text-[var(--text)]">{account.razaoSocial}</dd>
+				<dl class="divide-y divide-[var(--border)] text-sm">
+					<div class="flex justify-between gap-4 py-3">
+						<dt class="text-[var(--text-muted)]">Razão social</dt>
+						<dd class="font-medium text-[var(--text)]">{account.razaoSocial}</dd>
 					</div>
-
-					<div class="flex flex-col gap-0.5">
-						<dt class="text-xs font-medium text-[var(--text-muted)]">CNPJ</dt>
-						<dd class="text-sm font-medium tabular-nums text-[var(--text)]">
-							{formatCnpj(account.cnpj)}
-						</dd>
+					<div class="flex justify-between gap-4 py-3">
+						<dt class="text-[var(--text-muted)]">CNPJ</dt>
+						<dd class="font-medium tabular-nums text-[var(--text)]">{formatCnpj(account.cnpj)}</dd>
 					</div>
-
-					<div class="flex flex-col gap-0.5">
-						<dt class="text-xs font-medium text-[var(--text-muted)]">Agência</dt>
-						<dd class="text-sm font-medium tabular-nums text-[var(--text)]">{account.agencia}</dd>
+					<div class="flex justify-between gap-4 py-3">
+						<dt class="text-[var(--text-muted)]">Agência</dt>
+						<dd class="font-medium tabular-nums text-[var(--text)]">{account.agencia}</dd>
 					</div>
-
-					<div class="flex flex-col gap-0.5">
-						<dt class="text-xs font-medium text-[var(--text-muted)]">Saldo atual</dt>
-						<dd class="text-sm font-semibold tabular-nums text-[var(--text)]">
-							{#if accountStore.hideBalance}
-								R$ ••••••
-							{:else if currentBalance !== null}
-								{formatBRL(currentBalance)}
-							{:else}
-								—
-							{/if}
-						</dd>
-					</div>
-
-					<div class="flex flex-col gap-1 sm:col-span-2">
-						<dt class="text-xs font-medium text-[var(--text-muted)]">Account ID</dt>
-						<dd
-							class="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2"
-						>
-							<span class="min-w-0 break-all font-mono text-xs text-[var(--text)]">
-								{account.id}
-							</span>
-							<Button
-								variant="secondary"
-								size="sm"
+					<div class="flex items-center justify-between gap-4 py-3">
+						<dt class="text-[var(--text-muted)]">Código da conta</dt>
+						<dd class="flex items-center gap-2">
+							<span class="font-mono text-xs text-[var(--text)]">{account.id.slice(0, 8)}…</span>
+							<button
+								type="button"
 								onclick={handleCopyAccountId}
-								aria-label="Copiar ID da conta"
+								class="inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] cursor-pointer"
 							>
-								{#if copiedId}
-									<Check class="h-3.5 w-3.5 text-[var(--success)]" />
-									Copiado
-								{:else}
-									<Copy class="h-3.5 w-3.5" />
-									Copiar
-								{/if}
-							</Button>
-						</dd>
-					</div>
-
-					<div class="flex flex-col gap-1 sm:col-span-2">
-						<dt class="text-xs font-medium text-[var(--text-muted)]">Documento (S3 Key)</dt>
-						<dd
-							class="break-all rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 font-mono text-xs text-[var(--text-muted)]"
-						>
-							{account.imagemDocumentoPath || '—'}
+								<Icon
+									icon={copiedId ? 'solar:check-read-linear' : 'solar:copy-linear'}
+									class="h-3.5 w-3.5 {copiedId ? 'text-[var(--success)]' : ''}"
+								/>
+								{copiedId ? 'Copiado' : 'Copiar'}
+							</button>
 						</dd>
 					</div>
 				</dl>
-			{:else}
-				<p class="text-sm text-[var(--text-muted)]">
-					Não foi possível exibir os detalhes completos da conta ID
-					<span class="font-mono text-xs">{accountStore.accountId}</span>.
-				</p>
 			{/if}
 
-			<div
-				class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4"
-			>
-				<p class="text-xs text-[var(--text-muted)]">
-					Trocar ou desconectar remove apenas a sessão local neste navegador.
-				</p>
-				<Button variant="secondary" size="sm" onclick={handleDisconnect}>
-					<LogOut class="h-3.5 w-3.5" />
-					Trocar / desconectar conta
+			<div class="flex justify-end border-t border-[var(--border)] pt-4">
+				<Button variant="secondary" size="sm" onclick={() => accountStore.clearAccount()}>
+					<Icon icon="solar:logout-2-linear" class="h-4 w-4" />
+					Sair desta conta
 				</Button>
 			</div>
 		</Card>
 
-		<!-- Alterar status da conta -->
+		<!-- Situação -->
 		<Card class="flex flex-col gap-4">
-			<div class="flex flex-col gap-1">
-				<h2 class="text-base font-semibold text-[var(--text)]">Alterar status da conta</h2>
-				<p class="text-sm text-[var(--text-muted)]">
-					Bloqueie temporariamente a conta para impedir novas movimentações ou reative-a quando desejar.
+			<div>
+				<h2 class="text-sm font-semibold text-[var(--text)]">Situação da conta</h2>
+				<p class="mt-1 text-xs text-[var(--text-muted)]">
+					Bloqueie temporariamente para pausar movimentações.
 				</p>
 			</div>
 
-			{#if isClosed}
-				<div
-					class="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-sm text-[var(--text-muted)]"
-				>
-					Esta conta está <strong>Encerrada</strong> e não permite alteração de status.
-				</div>
-			{:else}
-				<div class="flex flex-wrap items-center gap-3">
+			{#if !isClosed}
+				<div class="flex gap-2">
 					<Button
 						variant={accountStatus === 'Ativa' ? 'primary' : 'secondary'}
+						size="sm"
 						disabled={accountStatus === 'Ativa' || changingStatus}
-						onclick={() => requestStatusChange('Ativa')}
+						onclick={() => (pendingStatus = 'Ativa')}
 					>
 						Ativa
 					</Button>
 					<Button
 						variant={accountStatus === 'Bloqueada' ? 'primary' : 'secondary'}
+						size="sm"
 						disabled={accountStatus === 'Bloqueada' || changingStatus}
-						onclick={() => requestStatusChange('Bloqueada')}
+						onclick={() => (pendingStatus = 'Bloqueada')}
 					>
 						Bloqueada
 					</Button>
 				</div>
 
 				{#if pendingStatus}
-					<div
-						class="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--warning)]/30 bg-[var(--warning-soft)] p-4 text-sm"
-					>
-						<div class="flex items-start gap-2.5 text-[var(--warning)]">
-							<AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
-							<p>
-								Confirma a alteração do status desta conta de
-								<strong>{accountStatus ?? 'atual'}</strong> para
-								<strong>{pendingStatus}</strong>?
-							</p>
-						</div>
-						<div class="flex flex-wrap items-center gap-2">
-							<Button
-								variant="primary"
-								size="sm"
-								loading={changingStatus}
-								onclick={confirmStatusChange}
-							>
-								Confirmar alteração
-							</Button>
-							<Button
-								variant="secondary"
-								size="sm"
-								disabled={changingStatus}
-								onclick={() => (pendingStatus = null)}
-							>
+					<div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[var(--surface-muted)] px-4 py-3 text-sm">
+						<span>Alterar para <strong>{pendingStatus}</strong>?</span>
+						<div class="flex gap-2">
+							<Button variant="secondary" size="sm" onclick={() => (pendingStatus = null)}>
 								Cancelar
+							</Button>
+							<Button variant="primary" size="sm" loading={changingStatus} onclick={confirmStatusChange}>
+								Confirmar
 							</Button>
 						</div>
 					</div>
@@ -434,102 +264,47 @@
 			{/if}
 
 			{#if statusFeedback}
-				<div
-					role={statusFeedback.type === 'error' ? 'alert' : 'status'}
-					class="flex items-start gap-2.5 rounded-[var(--radius-md)] px-4 py-3 text-sm {statusFeedback.type === 'success'
-						? 'border border-[var(--success)]/30 bg-[var(--success-soft)] text-[var(--success)]'
-						: 'border border-[var(--danger)]/30 bg-[var(--danger-soft)] text-[var(--danger)]'}"
-				>
-					{#if statusFeedback.type === 'success'}
-						<CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0" />
-					{:else}
-						<AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
-					{/if}
-					<p>{statusFeedback.message}</p>
-				</div>
+				<p class="text-xs {statusFeedback.type === 'success' ? 'text-[var(--success)]' : 'text-[var(--danger)]'}">
+					{statusFeedback.message}
+				</p>
 			{/if}
 		</Card>
 
-		<!-- Zona de perigo — Encerrar conta -->
-		<Card class="flex flex-col gap-4 border-[var(--danger)]/40">
-			<div class="flex items-start gap-3">
-				<span
-					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--danger-soft)] text-[var(--danger)]"
-				>
-					<ShieldAlert class="h-5 w-5" />
-				</span>
-				<div class="flex flex-col gap-1">
-					<h2 class="text-base font-semibold text-[var(--danger)]">
-						Zona de perigo — Encerrar conta
-					</h2>
-					<p class="text-sm text-[var(--text-muted)]">
-						O encerramento é permanente. Para encerrar a conta, o saldo disponível precisa estar exatamente em
-						<strong class="text-[var(--text)]">R$ 0,00</strong>.
-					</p>
-				</div>
+		<!-- Encerrar -->
+		<Card class="flex flex-col gap-4">
+			<div>
+				<h2 class="text-sm font-semibold text-[var(--danger)]">Encerrar conta</h2>
+				<p class="mt-1 text-xs text-[var(--text-muted)]">
+					Ação permanente. O saldo precisa estar em R$ 0,00.
+				</p>
 			</div>
 
-			{#if isClosed}
-				<div
-					class="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-sm text-[var(--text-muted)]"
-				>
-					Esta conta já foi encerrada. Você pode desconectar a sessão local para acessar outra conta.
-				</div>
-			{:else if hasPositiveBalance && currentBalance !== null}
-				<div
-					class="flex flex-col gap-2 rounded-[var(--radius-md)] border border-[var(--warning)]/30 bg-[var(--warning-soft)] px-4 py-3 text-sm text-[var(--warning)] sm:flex-row sm:items-center sm:justify-between"
-				>
-					<p>
-						Saldo atual:
-						<strong>{accountStore.hideBalance ? 'R$ ••••••' : formatBRL(currentBalance)}</strong>.
-						Transfira ou saque o saldo antes de encerrar.
-					</p>
-					<a
-						href="/transactions?type=withdraw"
-						class="shrink-0 font-medium underline hover:opacity-80"
-					>
-						Zerar saldo
-					</a>
-				</div>
+			{#if !isClosed && hasPositiveBalance && currentBalance !== null}
+				<p class="text-xs text-[var(--warning)]">
+					Saldo atual: {accountStore.hideBalance ? 'R$ ••••••' : formatBRL(currentBalance)}. Zere o saldo antes de encerrar.
+				</p>
 			{/if}
 
 			{#if !isClosed}
 				{#if confirmingClose}
-					<div
-						class="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--danger)]/40 bg-[var(--danger-soft)] p-4 text-sm"
-					>
-						<p class="font-medium text-[var(--danger)]">
-							Tem certeza de que deseja encerrar permanentemente esta conta PJ? Esta ação não pode ser desfeita.
-						</p>
-						<div class="flex flex-wrap items-center gap-2">
-							<Button
-								variant="danger"
-								size="sm"
-								disabled={hasPositiveBalance}
-								loading={closingAccount}
-								onclick={handleCloseAccount}
-							>
-								Confirmar encerramento
-							</Button>
-							<Button
-								variant="secondary"
-								size="sm"
-								disabled={closingAccount}
-								onclick={() => (confirmingClose = false)}
-							>
+					<div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-sm">
+						<span class="text-[var(--danger)]">Confirmar encerramento permanente?</span>
+						<div class="flex gap-2">
+							<Button variant="secondary" size="sm" onclick={() => (confirmingClose = false)}>
 								Cancelar
+							</Button>
+							<Button variant="danger" size="sm" loading={closingAccount} onclick={handleCloseAccount}>
+								Encerrar
 							</Button>
 						</div>
 					</div>
 				{:else}
-					<div class="flex justify-start">
+					<div>
 						<Button
 							variant="danger"
-							disabled={hasPositiveBalance || closingAccount}
-							onclick={() => {
-								closeFeedback = null;
-								confirmingClose = true;
-							}}
+							size="sm"
+							disabled={hasPositiveBalance}
+							onclick={() => (confirmingClose = true)}
 						>
 							Encerrar conta
 						</Button>
@@ -538,19 +313,9 @@
 			{/if}
 
 			{#if closeFeedback}
-				<div
-					role={closeFeedback.type === 'error' ? 'alert' : 'status'}
-					class="flex items-start gap-2.5 rounded-[var(--radius-md)] px-4 py-3 text-sm {closeFeedback.type === 'success'
-						? 'border border-[var(--success)]/30 bg-[var(--success-soft)] text-[var(--success)]'
-						: 'border border-[var(--danger)]/30 bg-[var(--danger-soft)] text-[var(--danger)]'}"
-				>
-					{#if closeFeedback.type === 'success'}
-						<CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0" />
-					{:else}
-						<AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
-					{/if}
-					<p>{closeFeedback.message}</p>
-				</div>
+				<p class="text-xs {closeFeedback.type === 'success' ? 'text-[var(--success)]' : 'text-[var(--danger)]'}">
+					{closeFeedback.message}
+				</p>
 			{/if}
 		</Card>
 	{/if}

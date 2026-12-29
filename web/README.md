@@ -21,8 +21,8 @@ Quando omitida, o cliente utiliza `http://localhost:8080/api/v1` por padrão.
 
 ```bash
 cd web
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 A aplicação ficará disponível em `http://localhost:5173`.

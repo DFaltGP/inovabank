@@ -23,6 +23,6 @@
     "vite": "^6.0.0"
   },
   "dependencies": {
-    "lucide-svelte": "^0.475.0"
+    "@iconify/svelte": "^4.2.0"
   }
 }
