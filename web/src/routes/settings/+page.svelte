@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
 	import { apiClient, ApiError } from '$lib/api/client';
-	import { Badge, Button, Card } from '$lib/components/ui';
+	import { Badge, Button, Card, EmptyState } from '$lib/components/ui';
 	import { accountStore } from '$lib/state/account.svelte';
 	import { normalizeAccountStatus, type AccountStatus } from '$lib/types/api';
 
@@ -128,26 +128,27 @@
 	<h1 class="text-2xl font-semibold tracking-tight text-[var(--text)]">Configurações</h1>
 
 	{#if !accountStore.accountId}
-		<Card class="py-12 text-center">
-			<h2 class="text-base font-semibold text-[var(--text)]">Nenhuma conta conectada</h2>
-			<p class="mt-1.5 text-sm text-[var(--text-muted)]">
-				Conecte ou abra sua conta para ver os dados cadastrais.
-			</p>
-			<div class="mt-6 flex justify-center gap-3">
+		<EmptyState
+			imageSrc="/images/empty-account.jpg"
+			imageAlt="Nenhuma conta conectada"
+			title="Nenhuma conta conectada"
+			description="Conecte uma conta existente ou abra uma nova para gerenciar os dados da empresa."
+		>
+			{#snippet actions()}
 				<a
 					href="/"
-					class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
+					class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] px-5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)]"
 				>
 					Entrar
 				</a>
 				<a
 					href="/onboarding"
-					class="inline-flex h-10 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-contrast)] hover:bg-[var(--brand-hover)]"
+					class="inline-flex h-10 items-center justify-center rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-contrast)] transition-colors hover:bg-[var(--brand-hover)]"
 				>
 					Abrir conta
 				</a>
-			</div>
-		</Card>
+			{/snippet}
+		</EmptyState>
 	{:else}
 		{#if loadError}
 			<p

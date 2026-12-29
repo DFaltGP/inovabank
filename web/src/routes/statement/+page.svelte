@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
 	import { ApiError, getStatement } from '$lib/api/client';
-	import { Button, Card } from '$lib/components/ui';
+	import { Button, Card, EmptyState } from '$lib/components/ui';
 	import { accountStore } from '$lib/state/account.svelte';
 	import type { PagedResult, StatementReadModel } from '$lib/types/api';
 
@@ -145,26 +145,27 @@
 </svelte:head>
 
 {#if !accountStore.accountId}
-	<Card class="mx-auto max-w-md py-12 text-center">
-		<h1 class="text-lg font-semibold text-[var(--text)]">Nenhuma conta conectada</h1>
-		<p class="mt-1.5 text-sm text-[var(--text-muted)]">
-			Conecte ou abra sua conta para consultar o extrato.
-		</p>
-		<div class="mt-6 flex justify-center gap-3">
+	<EmptyState
+		imageSrc="/images/empty-account.jpg"
+		imageAlt="Nenhuma conta conectada"
+		title="Nenhuma conta conectada"
+		description="Conecte uma conta existente ou abra uma nova para acompanhar seu extrato."
+	>
+		{#snippet actions()}
 			<a
 				href="/"
-				class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
+				class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] px-5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)]"
 			>
 				Entrar
 			</a>
 			<a
 				href="/onboarding"
-				class="inline-flex h-10 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-contrast)] hover:bg-[var(--brand-hover)]"
+				class="inline-flex h-10 items-center justify-center rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-contrast)] transition-colors hover:bg-[var(--brand-hover)]"
 			>
 				Abrir conta
 			</a>
-		</div>
-	</Card>
+		{/snippet}
+	</EmptyState>
 {:else}
 	<div class="flex flex-col gap-6">
 		<div class="flex flex-wrap items-center justify-between gap-3">
@@ -262,8 +263,8 @@
 			</div>
 		{/if}
 
-		<Card padded={false} class="overflow-hidden">
-			{#if loading && !result}
+		{#if loading && !result}
+			<Card padded={false} class="overflow-hidden">
 				<div class="divide-y divide-[var(--border)] px-6">
 					{#each [1, 2, 3, 4, 5] as _}
 						<div class="flex items-center justify-between py-4">
@@ -272,18 +273,33 @@
 						</div>
 					{/each}
 				</div>
-			{:else if filteredItems.length === 0}
-				<div class="px-6 py-14 text-center">
-					<p class="text-sm font-medium text-[var(--text)]">
-						{hasAnyFilter ? 'Nenhum lançamento encontrado.' : 'Seu extrato está vazio.'}
-					</p>
+			</Card>
+		{:else if filteredItems.length === 0}
+			<EmptyState
+				imageSrc={hasAnyFilter ? '/images/empty-search.jpg' : '/images/empty-statement.jpg'}
+				imageAlt={hasAnyFilter ? 'Nenhum resultado' : 'Extrato vazio'}
+				title={hasAnyFilter ? 'Nenhum lançamento encontrado' : 'Seu extrato ainda está vazio'}
+				description={hasAnyFilter
+					? 'Tente ajustar a busca ou remover alguns filtros para ver outros lançamentos.'
+					: 'Assim que você fizer um depósito, saque ou transferência, tudo aparecerá aqui.'}
+			>
+				{#snippet actions()}
 					{#if hasAnyFilter}
-						<Button variant="secondary" size="sm" class="mt-4" onclick={clearFilters}>
+						<Button variant="secondary" size="sm" onclick={clearFilters}>
 							Limpar filtros
 						</Button>
+					{:else}
+						<a
+							href="/transactions?type=deposit"
+							class="inline-flex h-9 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-xs font-semibold text-[var(--brand-contrast)] transition-colors hover:bg-[var(--brand-hover)]"
+						>
+							Fazer depósito
+						</a>
 					{/if}
-				</div>
-			{:else}
+				{/snippet}
+			</EmptyState>
+		{:else}
+			<Card padded={false} class="overflow-hidden">
 				<div class="hidden overflow-x-auto md:block">
 					<table class="w-full text-left text-sm">
 						<thead>
@@ -348,35 +364,34 @@
 						</li>
 					{/each}
 				</ul>
-			{/if}
-
-			{#if result && totalRecords > 0}
-				<div class="flex items-center justify-between gap-3 border-t border-[var(--border)] px-6 py-3.5">
-					<p class="text-xs text-[var(--text-muted)]">
-						Página {currentPage} de {totalPages} · {totalRecords} registros
-					</p>
-					<div class="flex gap-2">
-						<Button
-							variant="secondary"
-							size="sm"
-							disabled={!canPrev || loading}
-							onclick={() => (currentPage = Math.max(1, currentPage - 1))}
-						>
-							<Icon icon="solar:alt-arrow-left-linear" class="h-4 w-4" />
-							Anterior
-						</Button>
-						<Button
-							variant="secondary"
-							size="sm"
-							disabled={!canNext || loading}
-							onclick={() => (currentPage = Math.min(totalPages, currentPage + 1))}
-						>
-							Próxima
-							<Icon icon="solar:alt-arrow-right-linear" class="h-4 w-4" />
-						</Button>
+				{#if result && totalRecords > 0}
+					<div class="flex items-center justify-between gap-3 border-t border-[var(--border)] px-6 py-3.5">
+						<p class="text-xs text-[var(--text-muted)]">
+							Página {currentPage} de {totalPages} · {totalRecords} registros
+						</p>
+						<div class="flex gap-2">
+							<Button
+								variant="secondary"
+								size="sm"
+								disabled={!canPrev || loading}
+								onclick={() => (currentPage = Math.max(1, currentPage - 1))}
+							>
+								<Icon icon="solar:alt-arrow-left-linear" class="h-4 w-4" />
+								Anterior
+							</Button>
+							<Button
+								variant="secondary"
+								size="sm"
+								disabled={!canNext || loading}
+								onclick={() => (currentPage = Math.min(totalPages, currentPage + 1))}
+							>
+								Próxima
+								<Icon icon="solar:alt-arrow-right-linear" class="h-4 w-4" />
+							</Button>
+						</div>
 					</div>
-				</div>
-			{/if}
-		</Card>
+				{/if}
+			</Card>
+		{/if}
 	</div>
 {/if}

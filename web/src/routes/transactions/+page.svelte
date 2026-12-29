@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import Icon from '@iconify/svelte';
 	import { apiClient, ApiError } from '$lib/api/client';
-	import { Button, Card, Input, ProgressSteps, type StepItem } from '$lib/components/ui';
+	import { Button, Card, EmptyState, Input, ProgressSteps, type StepItem } from '$lib/components/ui';
 	import { accountStore } from '$lib/state/account.svelte';
 	import { normalizeAccountStatus } from '$lib/types/api';
 
@@ -281,26 +281,27 @@
 	<h1 class="text-2xl font-semibold tracking-tight text-[var(--text)]">Movimentações</h1>
 
 	{#if !accountStore.accountId}
-		<Card class="py-12 text-center">
-			<h2 class="text-base font-semibold text-[var(--text)]">Nenhuma conta conectada</h2>
-			<p class="mt-1.5 text-sm text-[var(--text-muted)]">
-				Conecte ou abra sua conta para movimentar seu saldo.
-			</p>
-			<div class="mt-6 flex justify-center gap-3">
+		<EmptyState
+			imageSrc="/images/empty-account.jpg"
+			imageAlt="Nenhuma conta conectada"
+			title="Nenhuma conta conectada"
+			description="Conecte uma conta existente ou abra uma nova para movimentar seu saldo."
+		>
+			{#snippet actions()}
 				<a
 					href="/"
-					class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
+					class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] px-5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)]"
 				>
 					Entrar
 				</a>
 				<a
 					href="/onboarding"
-					class="inline-flex h-10 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-contrast)] hover:bg-[var(--brand-hover)]"
+					class="inline-flex h-10 items-center justify-center rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-contrast)] transition-colors hover:bg-[var(--brand-hover)]"
 				>
 					Abrir conta
 				</a>
-			</div>
-		</Card>
+			{/snippet}
+		</EmptyState>
 	{:else}
 		<!-- Tabs -->
 		<div

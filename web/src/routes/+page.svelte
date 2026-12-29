@@ -7,7 +7,7 @@
 		getBalance,
 		getStatement
 	} from '$lib/api/client';
-	import { Button, Card, Input } from '$lib/components/ui';
+	import { Button, Card, EmptyState, Input } from '$lib/components/ui';
 	import { accountStore } from '$lib/state/account.svelte';
 	import {
 		normalizeAccountStatus,
@@ -324,15 +324,22 @@
 						{/each}
 					</div>
 				{:else if recentItems.length === 0}
-					<div class="px-6 py-12 text-center">
-						<p class="text-sm text-[var(--text-muted)]">Nenhuma movimentação ainda.</p>
-						<a
-							href="/transactions?type=deposit"
-							class="mt-4 inline-flex h-9 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-xs font-semibold text-[var(--brand-contrast)] hover:bg-[var(--brand-hover)]"
-						>
-							Fazer depósito
-						</a>
-					</div>
+					<EmptyState
+						compact
+						imageSrc="/images/empty-statement.jpg"
+						imageAlt="Sem movimentações"
+						title="Nenhuma movimentação ainda"
+						description="Quando você depositar ou transferir, seus lançamentos aparecerão aqui."
+					>
+						{#snippet actions()}
+							<a
+								href="/transactions?type=deposit"
+								class="inline-flex h-9 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-xs font-semibold text-[var(--brand-contrast)] transition-colors hover:bg-[var(--brand-hover)]"
+							>
+								Fazer depósito
+							</a>
+						{/snippet}
+					</EmptyState>
 				{:else}
 					<ul class="divide-y divide-[var(--border)]">
 						{#each recentItems as item (item.id)}
