@@ -40,6 +40,15 @@
 		accountStore.account ? normalizeAccountStatus(accountStore.account.status) : null
 	);
 
+	const currentPageTitle = $derived.by(() => {
+		const pathname = page.url.pathname;
+		if (pathname === '/') return 'Início';
+		const match = navItems.find(
+			(item) => item.href !== '/' && (pathname === item.href || pathname.startsWith(`${item.href}/`))
+		);
+		return match?.label ?? '';
+	});
+
 	function closeMobileMenu(): void {
 		mobileMenuOpen = false;
 	}
@@ -194,7 +203,14 @@
 			</div>
 		</header>
 
-		<main class="flex-1 px-4 py-8 sm:px-6 lg:px-10">
+		<main class="relative flex-1 p-6 sm:p-8">
+			{#if currentPageTitle}
+				<h1
+					class="mb-6 text-right text-sm font-medium tracking-tight text-[var(--text-muted)]"
+				>
+					{currentPageTitle}
+				</h1>
+			{/if}
 			<div class="mx-auto w-full max-w-5xl">
 				{@render children()}
 			</div>

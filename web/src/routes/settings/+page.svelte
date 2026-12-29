@@ -125,8 +125,6 @@
 </svelte:head>
 
 <div class="mx-auto flex w-full max-w-2xl flex-col gap-6">
-	<h1 class="text-2xl font-semibold tracking-tight text-[var(--text)]">Configurações</h1>
-
 	{#if !accountStore.accountId}
 		<EmptyState
 			imageSrc="/images/empty-account.jpg"
@@ -137,7 +135,7 @@
 			{#snippet actions()}
 				<a
 					href="/"
-					class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] px-5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)]"
+					class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-medium text-[var(--text)] shadow-sm transition-colors hover:bg-[var(--surface-muted)]"
 				>
 					Entrar
 				</a>

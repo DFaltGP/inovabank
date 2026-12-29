@@ -154,7 +154,7 @@
 		{#snippet actions()}
 			<a
 				href="/"
-				class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] px-5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)]"
+				class="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-medium text-[var(--text)] shadow-sm transition-colors hover:bg-[var(--surface-muted)]"
 			>
 				Entrar
 			</a>
@@ -168,8 +168,7 @@
 	</EmptyState>
 {:else}
 	<div class="flex flex-col gap-6">
-		<div class="flex flex-wrap items-center justify-between gap-3">
-			<h1 class="text-2xl font-semibold tracking-tight text-[var(--text)]">Extrato</h1>
+		<div class="flex justify-end">
 			<a
 				href="/transactions"
 				class="inline-flex h-9 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-xs font-semibold text-[var(--brand-contrast)] transition-colors hover:bg-[var(--brand-hover)]"
