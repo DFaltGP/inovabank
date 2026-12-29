@@ -18,4 +18,24 @@ public sealed class InovaBankDbContext(DbContextOptions<InovaBankDbContext> opti
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(InovaBankDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
     }
+
+    public async Task<T> ExecuteInTransactionAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken ct = default)
+    {
+        if (Database.CurrentTransaction is not null)
+            return await operation(ct);
+
+        await using var transaction = await Database.BeginTransactionAsync(ct);
+
+        try
+        {
+            var result = await operation(ct);
+            await transaction.CommitAsync(ct);
+            return result;
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
 }
