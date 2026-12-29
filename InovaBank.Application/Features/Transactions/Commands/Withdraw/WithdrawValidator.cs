@@ -18,6 +18,9 @@ public sealed class WithdrawValidator : AbstractValidator<WithdrawCommand>
 
         RuleFor(x => x.IdempotencyKey)
             .NotEmpty().WithMessage("A chave de idempotência é obrigatória para esta operação.");
+
+        RuleFor(x => x.Descricao)
+            .MaximumLength(100).WithMessage("A descrição deve ter no máximo 100 caracteres.");
     }
 
     private bool BeAValidGuid(string id) => Guid.TryParse(id, out _);
