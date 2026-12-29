@@ -146,8 +146,8 @@
 
 {#if !accountStore.accountId}
 	<EmptyState
-		imageSrc="/images/empty-account.jpg"
-		imageAlt="Nenhuma conta conectada"
+		imageSrc="/images/empty-statement.jpg"
+		imageAlt="Extrato indisponível sem conta conectada"
 		title="Nenhuma conta conectada"
 		description="Conecte uma conta existente ou abra uma nova para acompanhar seu extrato."
 	>

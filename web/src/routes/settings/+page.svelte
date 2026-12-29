@@ -127,8 +127,8 @@
 <div class="mx-auto flex w-full max-w-2xl flex-col gap-6">
 	{#if !accountStore.accountId}
 		<EmptyState
-			imageSrc="/images/empty-account.jpg"
-			imageAlt="Nenhuma conta conectada"
+			imageSrc="/images/empty-settings.jpg"
+			imageAlt="Configurações indisponíveis sem conta conectada"
 			title="Nenhuma conta conectada"
 			description="Conecte uma conta existente ou abra uma nova para gerenciar os dados da empresa."
 		>
