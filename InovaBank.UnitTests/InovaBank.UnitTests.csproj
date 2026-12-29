@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\InovaBank.Domain\InovaBank.Domain.csproj" />
+    <ProjectReference Include="..\InovaBank.Application\InovaBank.Application.csproj" />
+    <ProjectReference Include="..\InovaBank.Infrastructure\InovaBank.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
