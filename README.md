@@ -16,7 +16,7 @@ docker compose up -d --build
 ### Endpoints Principais
 
 - **Swagger UI:** http://localhost:8080/swagger  
-- **RabbitMQ Management:** http://localhost:15672 (guest/guest)  
+- **LocalStack (SQS/SNS/S3):** http://localhost:4566  
 - **API Base:** http://localhost:8080/api/v1  
 
 ---
@@ -37,7 +37,7 @@ Separei as operações de escrita (Commands) das operações de leitura (Queries
 Para evitar a perda de eventos caso o Message Broker falhe, implementei o padrão Transactional Outbox via MassTransit.
 
 - A mensagem do evento de transação é gravada na mesma transação do banco de dados relacional.  
-- Um serviço em background (Worker) garante a entrega dessas mensagens ao RabbitMQ.
+- Um serviço em background (Worker) garante a entrega dessas mensagens ao AWS SQS/SNS (via LocalStack em desenvolvimento).
 
 ---
 
@@ -74,7 +74,8 @@ Utilizei de um `ApiControllerBase` com um método abstrato `HandleResult<T>`.
 | .NET 10              | Framework principal                         |
 | Entity Framework Core | ORM para PostgreSQL                        |
 | MongoDB Driver       | Persistência do Read Model                  |
-| MassTransit          | Abstração e resiliência para RabbitMQ       |
+| MassTransit          | Abstração e resiliência para AWS SQS/SNS    |
+| AWS S3 (LocalStack)  | Armazenamento de documentos (Presigned URLs)|
 | MediatR              | Implementação de CQRS e In-process messaging|
 | FluentValidation     | Validação rigorosa de inputs                |
 | Redis                | Cache distribuído e Idempotency Store       |
