@@ -1,7 +1,11 @@
+using InovaBank.Domain.Primitives;
+
 namespace InovaBank.Domain.Interfaces;
 
 public interface IFileStorageService
 {
-    Task<string> UploadAsync(string base64Image, string fileName, CancellationToken ct);
-    Task DeleteAsync(string filePath, CancellationToken ct);
+    PresignedUrlResult GenerateUploadUrl(string fileName, string contentType, TimeSpan expiresIn);
+    Task<bool> ExistsAsync(string fileKey, CancellationToken ct = default);
+    Task DeleteAsync(string filePath, CancellationToken ct = default);
+    Task EnsureBucketExistsAsync(CancellationToken ct = default);
 }

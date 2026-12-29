@@ -1,5 +1,6 @@
 using Amazon.SimpleNotificationService;
 using Amazon.SQS;
+using Amazon.S3;
 using InovaBank.Domain.Interfaces;
 using InovaBank.Infrastructure.Persistence;
 using InovaBank.Infrastructure.Persistence.MongoDb;
@@ -89,7 +90,18 @@ public static class DependencyInjection
 
         services.AddScoped<IAccountRepository, AccountRepository>();
         services.AddScoped<IAccountReadRepository, AccountReadRepository>();
-        services.AddScoped<IFileStorageService, LocalFileStorageService>();
+
+        services.AddSingleton<IAmazonS3>(sp =>
+        {
+            var serviceUrl = configuration.GetConnectionString("LocalStack");
+
+            return new AmazonS3Client("test", "test", new AmazonS3Config
+            {
+                ServiceURL = serviceUrl,
+                ForcePathStyle = true
+            });
+        });
+        services.AddScoped<IFileStorageService, S3FileStorageService>();
 
         services.AddSingleton<MongoContext>();
 

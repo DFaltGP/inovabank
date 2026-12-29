@@ -9,6 +9,7 @@ using InovaBank.Api.Middlewares;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using HealthChecks.UI.Client;
+using InovaBank.Domain.Interfaces;
 using InovaBank.Infrastructure.Persistence.MongoDb;
 using MassTransit;
 
@@ -83,6 +84,18 @@ using (var scope = app.Services.CreateScope())
     {
         logger.LogError(ex, "Ocorreu um erro ao aplicar as migrações no banco de dados.");
         throw;
+    }
+
+    try
+    {
+        var fileStorage = services.GetRequiredService<IFileStorageService>();
+        logger.LogInformation("Verificando bucket de documentos no S3/LocalStack...");
+        await fileStorage.EnsureBucketExistsAsync();
+        logger.LogInformation("Bucket de documentos verificado com sucesso.");
+    }
+    catch (Exception ex)
+    {
+        logger.LogWarning(ex, "Não foi possível inicializar o bucket de documentos no S3/LocalStack durante a inicialização.");
     }
 }
 
