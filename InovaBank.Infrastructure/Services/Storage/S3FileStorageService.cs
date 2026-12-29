@@ -47,6 +47,31 @@ public sealed class S3FileStorageService(IAmazonS3 amazonS3) : IFileStorageServi
         }
     }
 
+    public async Task<(byte[] Content, string ContentType)?> DownloadAsync(string fileKey, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(fileKey))
+            return null;
+
+        var key = fileKey.TrimStart('/');
+
+        try
+        {
+            using var response = await amazonS3.GetObjectAsync(BucketName, key, ct);
+            await using var memoryStream = new MemoryStream();
+            await response.ResponseStream.CopyToAsync(memoryStream, ct);
+
+            var contentType = string.IsNullOrWhiteSpace(response.Headers.ContentType)
+                ? "application/octet-stream"
+                : response.Headers.ContentType;
+
+            return (memoryStream.ToArray(), contentType);
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+
     public async Task DeleteAsync(string filePath, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(filePath))

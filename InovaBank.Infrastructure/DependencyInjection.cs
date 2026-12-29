@@ -5,6 +5,7 @@ using InovaBank.Domain.Interfaces;
 using InovaBank.Infrastructure.Persistence;
 using InovaBank.Infrastructure.Persistence.MongoDb;
 using InovaBank.Infrastructure.Persistence.Repositories;
+using InovaBank.Infrastructure.Services.AI;
 using InovaBank.Infrastructure.Services.Cache;
 using InovaBank.Infrastructure.Services.ReceitaWs;
 using InovaBank.Infrastructure.Services.Storage;
@@ -12,6 +13,7 @@ using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Polly;
 using Polly.Extensions.Http;
 using Polly.Timeout;
@@ -85,6 +87,37 @@ public static class DependencyInjection
                 .HandleTransientHttpError()
                 .WaitAndRetryAsync(2, retryAttempt => TimeSpan.FromSeconds(1))
         );
+
+        services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
+
+        services.AddHttpClient<GeminiApiClient>((sp, client) =>
+        {
+            var options = sp.GetRequiredService<IOptions<GeminiOptions>>().Value;
+            var baseUrl = string.IsNullOrWhiteSpace(options.BaseUrl)
+                ? "https://generativelanguage.googleapis.com/"
+                : options.BaseUrl;
+            var timeoutSeconds = options.TimeoutSeconds > 0 ? options.TimeoutSeconds : 15;
+
+            client.BaseAddress = new Uri(baseUrl);
+            client.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
+        })
+        .AddPolicyHandler(
+            HttpPolicyExtensions
+                .HandleTransientHttpError()
+                .Or<TimeoutRejectedException>()
+                .Or<TaskCanceledException>()
+                .CircuitBreakerAsync(
+                    handledEventsAllowedBeforeBreaking: 3,
+                    durationOfBreak: TimeSpan.FromSeconds(30))
+        )
+        .AddPolicyHandler(
+            HttpPolicyExtensions
+                .HandleTransientHttpError()
+                .WaitAndRetryAsync(2, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)))
+        );
+
+        services.AddScoped<ITransactionClassifierService, GeminiTransactionClassifierService>();
+        services.AddScoped<IDocumentValidationService, GeminiDocumentValidationService>();
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<InovaBankDbContext>());
 
