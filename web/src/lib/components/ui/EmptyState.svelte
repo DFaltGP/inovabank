@@ -7,6 +7,7 @@
 		description?: string;
 		icon?: string;
 		imageSrc?: string;
+		darkImageSrc?: string;
 		imageAlt?: string;
 		compact?: boolean;
 		actions?: Snippet;
@@ -18,11 +19,16 @@
 		description,
 		icon,
 		imageSrc,
+		darkImageSrc,
 		imageAlt = '',
 		compact = false,
 		actions,
 		class: className = ''
 	}: Props = $props();
+
+	const resolvedDarkSrc = $derived(
+		darkImageSrc ?? (imageSrc ? imageSrc.replace(/(\.[^.]+)$/, '-dark$1') : undefined)
+	);
 </script>
 
 {#if compact}
@@ -32,9 +38,17 @@
 				<img
 					src={imageSrc}
 					alt={imageAlt}
-					class="h-full w-full object-contain mix-blend-multiply brightness-[1.04] contrast-[1.04] dark:mix-blend-screen dark:invert dark:hue-rotate-180 dark:brightness-[0.96] dark:contrast-[1.08]"
+					class="h-full w-full object-contain mix-blend-multiply brightness-[1.04] contrast-[1.04] dark:hidden"
 					loading="lazy"
 				/>
+				{#if resolvedDarkSrc}
+					<img
+						src={resolvedDarkSrc}
+						alt={imageAlt}
+						class="hidden h-full w-full object-contain mix-blend-lighten dark:block"
+						loading="lazy"
+					/>
+				{/if}
 			</div>
 		{:else if icon}
 			<div
@@ -64,9 +78,17 @@
 				<img
 					src={imageSrc}
 					alt={imageAlt}
-					class="h-full w-full object-contain mix-blend-multiply brightness-[1.04] contrast-[1.04] dark:mix-blend-screen dark:invert dark:hue-rotate-180 dark:brightness-[0.96] dark:contrast-[1.08]"
+					class="h-full w-full object-contain mix-blend-multiply brightness-[1.04] contrast-[1.04] dark:hidden"
 					loading="lazy"
 				/>
+				{#if resolvedDarkSrc}
+					<img
+						src={resolvedDarkSrc}
+						alt={imageAlt}
+						class="hidden h-full w-full object-contain mix-blend-lighten dark:block"
+						loading="lazy"
+					/>
+				{/if}
 			</div>
 		{:else if icon}
 			<div
