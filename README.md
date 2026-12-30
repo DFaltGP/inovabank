@@ -136,7 +136,6 @@ Não há IaC (Terraform/CDK/CloudFormation) versionado neste repositório (`[con
 O repositório partiu de uma API bancária simples e foi evoluído em ciclos (PRs #1 a #5):
 
 - **Idempotência e concorrência no ledger:** além da chave de idempotência no Redis (`SETNX` com liberação automática em caso de falha e promoção para 24h em sucesso), as operações de escrita usam `SELECT *, xmin FROM "Accounts" WHERE "Id" = @p0 FOR UPDATE` dentro de transação. Em transferências, os dois `Guid`s de conta são ordenados (`OrderBy`) antes do lock para evitar *deadlock* quando A→B e B→A ocorrem ao mesmo tempo.
-- **Por que `xmin` importava:** em PostgreSQL, `xmin` é uma coluna de sistema oculta que `SELECT *` não retorna quando usada em subquery pelo EF Core. Incluí-la explicitamente corrigiu erros `500` (`42703: column i.xmin does not exist`) em depósitos, saques e transferências.
 - **Projeção idempotente no Worker:** `TransactionCreatedConsumer` e `TransferCreatedConsumer` checam/fazem `upsert` em `Statements` com `$setOnInsert` e só executam `$inc` em `Balance` quando `UpsertedId != null`, evitando saldo duplicado em reentregas de fila.
 - **Migração de mensageria e storage:** troca para SQS/SNS e S3 (via LocalStack), com `PutCORSConfigurationAsync` automático na inicialização da API e suporte a URL pública pré-assinada (`ConnectionStrings__LocalStackPublic`).
 - **Camada de IA e frontend:** integração com Gemini (`gemini-3.5-flash-lite`) para pré-validação KYC e classificação de extrato, além da aplicação SvelteKit/Svelte 5 em `web/` cobrindo todos os fluxos.
