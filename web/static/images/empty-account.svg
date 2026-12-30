@@ -1,0 +1,95 @@
+<svg viewBox="0 0 420 262" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="acc-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#51cb20" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#51cb20" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="acc-floor" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="acc-card-bg" x1="60" y1="36" x2="310" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#343438"/>
+      <stop offset="55%" stop-color="#222226"/>
+      <stop offset="100%" stop-color="#141417"/>
+    </linearGradient>
+    <linearGradient id="acc-card-sheen" x1="68" y1="42" x2="220" y2="188" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="acc-card-stroke" x1="68" y1="44" x2="312" y2="206" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.24)"/>
+      <stop offset="50%" stop-color="rgba(255,255,255,0.10)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0.14)"/>
+    </linearGradient>
+    <linearGradient id="acc-chip" x1="100" y1="104" x2="146" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d8dce3"/>
+      <stop offset="50%" stop-color="#b2b7c2"/>
+      <stop offset="100%" stop-color="#8d939f"/>
+    </linearGradient>
+    <linearGradient id="acc-shield-bg" x1="274" y1="120" x2="344" y2="214" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f4f5f7"/>
+      <stop offset="100%" stop-color="#dfe2e8"/>
+    </linearGradient>
+    <linearGradient id="acc-shield-stroke" x1="274" y1="120" x2="342" y2="214" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#c4c9d2"/>
+    </linearGradient>
+    <filter id="acc-soft-shadow" x="-25%" y="-25%" width="150%" height="165%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.16"/>
+    </filter>
+    <filter id="acc-shield-shadow" x="-30%" y="-25%" width="160%" height="165%">
+      <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#0f172a" flood-opacity="0.20"/>
+    </filter>
+    <pattern id="acc-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.85" fill="rgba(255,255,255,0.14)"/>
+    </pattern>
+  </defs>
+
+  <ellipse cx="205" cy="126" rx="145" ry="82" fill="url(#acc-glow)"/>
+  <ellipse cx="208" cy="222" rx="132" ry="15" fill="url(#acc-floor)"/>
+
+  <g transform="rotate(-7 205 130)" opacity="0.55">
+    <rect x="86" y="54" width="232" height="146" rx="18" fill="#e8e9ec" stroke="rgba(0,0,0,0.14)" stroke-width="1"/>
+  </g>
+
+  <g transform="rotate(-5.5 196 126)" filter="url(#acc-soft-shadow)">
+    <rect x="74" y="50" width="236" height="148" rx="18" fill="url(#acc-card-bg)" stroke="url(#acc-card-stroke)" stroke-width="1.25"/>
+    <rect x="192" y="56" width="112" height="136" rx="14" fill="url(#acc-dots)" opacity="0.55"/>
+    <rect x="75" y="51" width="234" height="146" rx="17" fill="url(#acc-card-sheen)"/>
+
+    <circle cx="98" cy="74" r="9" fill="#51cb20" opacity="0.18"/>
+    <circle cx="98" cy="74" r="4.2" fill="#51cb20"/>
+
+    <rect x="256" y="66" width="32" height="16" rx="5" fill="rgba(255,255,255,0.08)"/>
+    <rect x="262" y="72.5" width="20" height="3" rx="1.5" fill="#ffffff" opacity="0.5"/>
+
+    <g>
+      <rect x="96" y="102" width="42" height="32" rx="6.5" fill="url(#acc-chip)" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+      <path d="M110 102V134M124 102V134M96 113H110M124 113H138M96 123H110M124 123H138M110 118H124" stroke="rgba(24,24,27,0.42)" stroke-width="1" stroke-linecap="round"/>
+    </g>
+
+    <g stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.45">
+      <path d="M152 113.5C154.2 115.8 154.2 120.2 152 122.5"/>
+      <path d="M156.5 110.5C160.2 114.4 160.2 121.6 156.5 125.5"/>
+      <path d="M161 107.5C166.2 113 166.2 123 161 128.5"/>
+    </g>
+
+    <g fill="#ffffff" opacity="0.34">
+      <rect x="96" y="156" width="28" height="4.5" rx="2.25"/>
+      <rect x="132" y="156" width="28" height="4.5" rx="2.25"/>
+      <rect x="168" y="156" width="28" height="4.5" rx="2.25"/>
+      <rect x="204" y="156" width="28" height="4.5" rx="2.25" opacity="0.65"/>
+    </g>
+    <rect x="96" y="170" width="76" height="3.5" rx="1.75" fill="#ffffff" opacity="0.2"/>
+  </g>
+
+  <g filter="url(#acc-shield-shadow)">
+    <path d="M310 116L346 129.5V162.5C346 187.5 330.2 206.4 310 214C289.8 206.4 274 187.5 274 162.5V129.5L310 116Z" fill="url(#acc-shield-bg)" stroke="url(#acc-shield-stroke)" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M310 124.5L338.5 135.2V161.8C338.5 182.2 325.8 197.8 310 204.5C294.2 197.8 281.5 182.2 281.5 161.8V135.2L310 124.5Z" fill="#e9ecf0" stroke="#c4c9d2" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M298 129L310 124.5L322 129" stroke="#51cb20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="310" cy="158" r="6.5" fill="#1f2024"/>
+    <path d="M306.5 162L305 178H315L313.5 162H306.5Z" fill="#1f2024"/>
+  </g>
+</svg>

@@ -13,7 +13,7 @@ public sealed class AccountRepository(InovaBankDbContext context) : IAccountRepo
     public async Task<Account?> GetByIdForUpdateAsync(Guid id, CancellationToken ct)
     {
         return await context.Accounts
-            .FromSqlInterpolated($"SELECT * FROM \"Accounts\" WHERE \"Id\" = {id} FOR UPDATE")
+            .FromSqlInterpolated($"SELECT *, xmin FROM \"Accounts\" WHERE \"Id\" = {id} FOR UPDATE")
             .Include(a => a.Transactions)
             .FirstOrDefaultAsync(ct);
     }

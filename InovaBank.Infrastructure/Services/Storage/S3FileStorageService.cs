@@ -7,13 +7,17 @@ using InovaBank.Domain.Primitives;
 
 namespace InovaBank.Infrastructure.Services.Storage;
 
-public sealed class S3FileStorageService(IAmazonS3 amazonS3) : IFileStorageService
+public sealed class S3FileStorageService(IAmazonS3 amazonS3, IAmazonS3? publicPresigner = null) : IFileStorageService
 {
     private const string BucketName = "inovabank-documents";
 
     public PresignedUrlResult GenerateUploadUrl(string fileName, string contentType, TimeSpan expiresIn)
     {
         var key = $"documents/{Guid.NewGuid()}-{Path.GetFileName(fileName)}";
+        var presigner = publicPresigner ?? amazonS3;
+        var serviceUrl = presigner.Config.ServiceURL;
+        var useHttp = !string.IsNullOrWhiteSpace(serviceUrl) &&
+                      serviceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
 
         var request = new GetPreSignedUrlRequest
         {
@@ -21,10 +25,11 @@ public sealed class S3FileStorageService(IAmazonS3 amazonS3) : IFileStorageServi
             Key = key,
             Verb = HttpVerb.PUT,
             Expires = DateTime.UtcNow.Add(expiresIn),
-            ContentType = contentType
+            ContentType = contentType,
+            Protocol = useHttp ? Protocol.HTTP : Protocol.HTTPS
         };
 
-        var url = amazonS3.GetPreSignedURL(request);
+        var url = presigner.GetPreSignedURL(request);
 
         return new PresignedUrlResult(url, key);
     }
@@ -95,5 +100,29 @@ public sealed class S3FileStorageService(IAmazonS3 amazonS3) : IFileStorageServi
         {
             await amazonS3.PutBucketAsync(new PutBucketRequest { BucketName = BucketName }, ct);
         }
+
+        await amazonS3.PutCORSConfigurationAsync(new PutCORSConfigurationRequest
+        {
+            BucketName = BucketName,
+            Configuration = new CORSConfiguration
+            {
+                Rules =
+                [
+                    new CORSRule
+                    {
+                        AllowedOrigins =
+                        [
+                            "http://localhost:5173",
+                            "http://127.0.0.1:5173",
+                            "http://localhost:4173",
+                            "http://127.0.0.1:4173"
+                        ],
+                        AllowedMethods = ["GET", "PUT", "HEAD"],
+                        AllowedHeaders = ["*"],
+                        ExposeHeaders = ["ETag"]
+                    }
+                ]
+            }
+        }, ct);
     }
 }

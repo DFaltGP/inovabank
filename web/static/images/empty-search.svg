@@ -1,0 +1,48 @@
+<svg viewBox="0 0 420 262" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="srch-glow" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#51cb20" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#51cb20" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="srch-floor" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="srch-plate" x1="100" y1="138" x2="320" y2="218" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f4f5f7"/>
+      <stop offset="100%" stop-color="#dfe2e8"/>
+    </linearGradient>
+    <linearGradient id="srch-ring" x1="154" y1="36" x2="254" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#343438"/>
+      <stop offset="55%" stop-color="#222226"/>
+      <stop offset="100%" stop-color="#141417"/>
+    </linearGradient>
+    <linearGradient id="srch-lens" x1="164" y1="48" x2="244" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#dfe5ee"/>
+    </linearGradient>
+    <filter id="srch-shadow" x="-25%" y="-25%" width="150%" height="165%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="210" cy="116" rx="138" ry="80" fill="url(#srch-glow)"/>
+  <ellipse cx="210" cy="224" rx="126" ry="15" fill="url(#srch-floor)"/>
+
+  <g filter="url(#srch-shadow)">
+    <path d="M148 144L296 164C306 165.4 310 176.8 302.6 183.4L268 214.2C263.4 218.2 257.2 220 251.2 219.1L104 198.4C94 197 90 185.6 97.4 179L132 148.2C136.6 144.2 142.4 143.2 148 144Z" fill="url(#srch-plate)" stroke="#ffffff" stroke-width="1.35"/>
+    <line x1="146" y1="166" x2="254" y2="181" stroke="#6b7280" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    <line x1="132" y1="179" x2="218" y2="191" stroke="#6b7280" stroke-width="3" stroke-linecap="round" opacity="0.28"/>
+    <ellipse cx="222" cy="184" rx="44" ry="11" fill="#0f172a" opacity="0.16"/>
+  </g>
+
+  <g filter="url(#srch-shadow)">
+    <path d="M238 124L276 164" stroke="url(#srch-ring)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M238 124L276 164" stroke="rgba(255,255,255,0.24)" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+    <circle cx="202" cy="92" r="52" fill="url(#srch-ring)" stroke="rgba(255,255,255,0.24)" stroke-width="1.4"/>
+    <circle cx="202" cy="92" r="40" fill="url(#srch-lens)" stroke="rgba(0,0,0,0.14)" stroke-width="1"/>
+    <path d="M174 82C177.5 67 190 58 206 58" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="241" cy="64" r="7" fill="#51cb20" opacity="0.22"/>
+    <circle cx="241" cy="64" r="3.4" fill="#51cb20"/>
+  </g>
+</svg>

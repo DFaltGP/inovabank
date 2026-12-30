@@ -127,14 +127,34 @@ public static class DependencyInjection
         services.AddSingleton<IAmazonS3>(sp =>
         {
             var serviceUrl = configuration.GetConnectionString("LocalStack");
+            var useHttp = !string.IsNullOrWhiteSpace(serviceUrl) &&
+                          serviceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
 
             return new AmazonS3Client("test", "test", new AmazonS3Config
             {
                 ServiceURL = serviceUrl,
-                ForcePathStyle = true
+                ForcePathStyle = true,
+                UseHttp = useHttp
             });
         });
-        services.AddScoped<IFileStorageService, S3FileStorageService>();
+        services.AddScoped<IFileStorageService>(sp =>
+        {
+            var amazonS3 = sp.GetRequiredService<IAmazonS3>();
+            var publicServiceUrl = configuration.GetConnectionString("LocalStackPublic");
+
+            if (string.IsNullOrWhiteSpace(publicServiceUrl))
+                return new S3FileStorageService(amazonS3);
+
+            var useHttp = publicServiceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+            var publicClient = new AmazonS3Client("test", "test", new AmazonS3Config
+            {
+                ServiceURL = publicServiceUrl,
+                ForcePathStyle = true,
+                UseHttp = useHttp
+            });
+
+            return new S3FileStorageService(amazonS3, publicClient);
+        });
 
         services.AddSingleton<MongoContext>();
 
