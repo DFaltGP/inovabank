@@ -1,11 +1,16 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '@iconify/svelte';
+	import {
+		resolveEmptyStateIllustration,
+		type EmptyStateIllustrationId
+	} from './emptyStateIllustrations';
 
 	interface Props {
 		title: string;
 		description?: string;
 		icon?: string;
+		illustrationId?: EmptyStateIllustrationId;
 		imageSrc?: string;
 		darkImageSrc?: string;
 		imageAlt?: string;
@@ -18,6 +23,7 @@
 		title,
 		description,
 		icon,
+		illustrationId,
 		imageSrc,
 		darkImageSrc,
 		imageAlt = '',
@@ -26,26 +32,29 @@
 		class: className = ''
 	}: Props = $props();
 
-	const resolvedDarkSrc = $derived(
-		darkImageSrc ?? (imageSrc ? imageSrc.replace(/(\.[^.]+)$/, '-dark$1') : undefined)
+	const illustration = $derived(
+		resolveEmptyStateIllustration(illustrationId, imageSrc, darkImageSrc)
 	);
 </script>
 
 {#if compact}
 	<div class="mx-auto flex w-full max-w-sm flex-col items-center justify-center px-4 py-10 text-center {className}">
-		{#if imageSrc}
-			<div class="mb-4 flex aspect-[16/10] w-full max-w-[240px] items-center justify-center">
+		{#if illustration.light}
+			<div
+				class="mb-4 flex aspect-[16/10] w-full max-w-[240px] items-center justify-center"
+				data-illustration-id={illustration.id ?? undefined}
+			>
 				<img
-					src={imageSrc}
+					src={illustration.light.src}
 					alt={imageAlt}
-					class="h-full w-full object-contain mix-blend-multiply brightness-[1.04] contrast-[1.04] dark:hidden"
+					class="h-full w-full object-contain dark:hidden {illustration.light.className}"
 					loading="lazy"
 				/>
-				{#if resolvedDarkSrc}
+				{#if illustration.dark}
 					<img
-						src={resolvedDarkSrc}
+						src={illustration.dark.src}
 						alt={imageAlt}
-						class="hidden h-full w-full object-contain mix-blend-lighten dark:block"
+						class="hidden h-full w-full object-contain dark:block {illustration.dark.className}"
 						loading="lazy"
 					/>
 				{/if}
@@ -73,19 +82,22 @@
 	<div
 		class="mx-auto flex min-h-[calc(100vh-11rem)] w-full max-w-2xl flex-col items-center justify-center py-6 {className}"
 	>
-		{#if imageSrc}
-			<div class="flex aspect-[16/10] w-full items-center justify-center">
+		{#if illustration.light}
+			<div
+				class="flex aspect-[16/10] w-full items-center justify-center"
+				data-illustration-id={illustration.id ?? undefined}
+			>
 				<img
-					src={imageSrc}
+					src={illustration.light.src}
 					alt={imageAlt}
-					class="h-full w-full object-contain mix-blend-multiply brightness-[1.04] contrast-[1.04] dark:hidden"
+					class="h-full w-full max-w-[420px] object-contain dark:hidden {illustration.light.className}"
 					loading="lazy"
 				/>
-				{#if resolvedDarkSrc}
+				{#if illustration.dark}
 					<img
-						src={resolvedDarkSrc}
+						src={illustration.dark.src}
 						alt={imageAlt}
-						class="hidden h-full w-full object-contain mix-blend-lighten dark:block"
+						class="hidden h-full w-full max-w-[420px] object-contain dark:block {illustration.dark.className}"
 						loading="lazy"
 					/>
 				{/if}

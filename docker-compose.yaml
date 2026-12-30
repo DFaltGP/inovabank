@@ -74,10 +74,12 @@ services:
       - ConnectionStrings__Redis=redis:6379
       - ConnectionStrings__MongoDb=mongodb://mongodb:27017
       - ConnectionStrings__LocalStack=http://localstack:4566
+      - ConnectionStrings__LocalStackPublic=http://localhost:4566
+      - Gemini__ApiKey=${GEMINI_API_KEY}
     ports:
       - "8080:8080"
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8080/health/live || wget --no-verbose --tries=1 --spider http://localhost:8080/health/live || exit 1"]
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /health/live HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -103,10 +105,16 @@ services:
     environment:
       - PROJECT_DLL=InovaBank.Worker.dll
       - ConnectionStrings__MongoDb=mongodb://mongodb:27017
+      - ConnectionStrings__Redis=redis:6379
       - ConnectionStrings__LocalStack=http://localstack:4566
+      - Gemini__ApiKey=${GEMINI_API_KEY}
     depends_on:
       mongodb:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+      localstack:
+        condition: service_started
 
 volumes:
   postgres_data:

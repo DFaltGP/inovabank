@@ -112,6 +112,29 @@
 		if (bal.status === 'fulfilled') accountStore.setBalance(bal.value);
 	}
 
+	async function waitForUpdatedBalance(
+		id: string,
+		previousBalance: number | null
+	): Promise<number | null> {
+		let latest = previousBalance;
+		for (let attempt = 0; attempt < 8; attempt++) {
+			if (attempt > 0) {
+				await new Promise((resolve) => setTimeout(resolve, 500));
+			}
+			try {
+				const freshBalance = await apiClient.getBalance(id);
+				accountStore.setBalance(freshBalance);
+				latest = freshBalance.saldo;
+				if (previousBalance === null || freshBalance.saldo !== previousBalance) {
+					return latest;
+				}
+			} catch {
+				// Silencioso — tenta novamente enquanto o read model sincroniza
+			}
+		}
+		return latest;
+	}
+
 	const currentMeta = $derived(OPERATIONS[operation]);
 	const accountStatus = $derived(
 		accountStore.account ? normalizeAccountStatus(accountStore.account.status) : null
@@ -236,14 +259,7 @@
 				});
 			}
 
-			let updatedBalance: number | null = availableBalance;
-			try {
-				const freshBalance = await apiClient.getBalance(activeId);
-				accountStore.setBalance(freshBalance);
-				updatedBalance = freshBalance.saldo;
-			} catch {
-				// Silencioso
-			}
+			const updatedBalance = await waitForUpdatedBalance(activeId, availableBalance);
 
 			completedOperation = {
 				type: operation,

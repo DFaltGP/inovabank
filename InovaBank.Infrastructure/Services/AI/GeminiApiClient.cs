@@ -78,9 +78,11 @@ public sealed class GeminiApiClient(
             using var response = await httpClient.PostAsJsonAsync(endpoint, payload, ct);
             if (!response.IsSuccessStatusCode)
             {
+                var errorBody = await response.Content.ReadAsStringAsync(ct);
                 logger.LogWarning(
-                    "Gemini API returned non-success status code {StatusCode}.",
-                    (int)response.StatusCode);
+                    "Gemini API returned non-success status code {StatusCode}: {ErrorBody}",
+                    (int)response.StatusCode,
+                    errorBody);
                 return null;
             }
 
